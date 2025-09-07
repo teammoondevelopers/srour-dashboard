@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>إدارة تطبيق سرور</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet" />
+  <link rel="icon" type="images/logo.png" href="images/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+</head>
+<body>
+  <!-- ✅ القائمة الجانبية -->
+  <div class="sidebar">
+    <div class="logo-container" style="width: 100%; text-align: center; margin-bottom: 25px;">
+      <img src="images/logo.png" alt="" style="max-width: 140px; height: auto; border-radius: 12px; display: inline-block;" />
+    </div>
+
+    <button class="active" onclick="showPage('orders')">📦 الطلبات</button>
+    <button onclick="showPage('identityRequests')">🆔 طلبات الدخول</button>
+  </div>
+
+  <!-- ✅ المحتوى -->
+  <div class="content">
+    <!-- صفحة الأقسام (مخفية افتراضياً) -->
+    <div id="sectionsPage" style="display:none;">
+      <h2>💲 إضافة قسم</h2>
+      <input type="text" id="name" placeholder="اسم القسم" />
+      <div class="file-upload">
+        <label class="file-upload-label">📁 اختر صورة
+          <input type="file" id="imageInput" onchange="showFileName(this, 'fileName1')" />
+        </label>
+        <span id="fileName1" class="file-name"></span>
+      </div>
+      <img id="preview" src="" alt="Preview" style="display:none;" height="140" />
+      <button onclick="uploadAndSaveSection()">✅ أضف القسم</button>
+      <hr />
+      <h3>📦 الأقسام المضافة:</h3>
+      <div id="sectionsList"></div>
+    </div>
+
+    <!-- صفحة الصور المتغيرة -->
+    <div id="headersPage" style="display: none;"></div>
+
+    <!-- صفحة مناطق التوصيل -->
+    <div id="areasPage" style="display: none;">
+      <h2>📍 إضافة منطقة توصيل</h2>
+      <input type="text" id="cityName" placeholder="اسم المدينة" />
+      <input type="number" id="deliveryPrice" placeholder="سعر التوصيل" />
+      <button onclick="addArea()">✅ أضف المنطقة</button>
+      <hr />
+      <h3>📋 المناطق المضافة:</h3>
+      <div id="areasList"></div>
+    </div>
+
+    <!-- صفحة المنتجات المقترحة -->
+    <div id="suggestedProductsPage" style="display: none;">
+      <h2>🛖️ إضافة منتج مقترح</h2>
+      <input type="text" id="productName" placeholder="اسم المنتج" />
+      <input type="number" id="productPrice" placeholder="سعر المنتج" />
+      <input type="text" id="productDescription" placeholder="وصف المنتج" />
+      <div class="file-upload">
+        <label class="file-upload-label">📁 اختر صورة
+          <input type="file" id="productImageInput" onchange="showFileName(this, 'fileName3')" />
+        </label>
+        <span id="fileName3" class="file-name"></span>
+      </div>
+      <img id="productPreview" src="" alt="Preview" style="display:none;" height="140" />
+      <button onclick="uploadAndSaveProduct()">✅ أضف المنتج</button>
+      <hr />
+      <h3>📦 المنتجات المقترحة:</h3>
+      <div id="suggestedProductsList"></div>
+    </div>
+
+    <!-- صفحة إضافة منتج -->
+    <div id="addProductPage" style="display: none;">
+      <h2>➕ إضافة منتج جديد</h2>
+      <input type="text" id="newProductName" placeholder="اسم المنتج" />
+      <input type="number" id="newProductPrice" placeholder="سعر المنتج" />
+      <input type="text" id="newProductDescription" placeholder="وصف المنتج" />
+      <select id="productSectionSelect">
+        <option value="">اختر القسم</option>
+      </select>
+      <div class="file-upload">
+        <label class="file-upload-label">📁 اختر صورة
+          <input type="file" id="newProductImageInput" onchange="showFileName(this, 'fileName4')" />
+        </label>
+        <span id="fileName4" class="file-name"></span>
+      </div>
+      <img id="newProductPreview" src="" alt="Preview" style="display:none;" height="140" />
+      <button onclick="uploadAndSaveNewProduct()">✅ أضف المنتج</button>
+      <hr />
+      <h3>📦 المنتجات في القسم المختار:</h3>
+      <div id="productsInSectionList"></div>
+    </div>
+
+    <!-- صفحة الطلبات -->
+    <div id="ordersPage">
+      <h2>📦 الطلبات</h2>
+      <input type="text" id="searchInput" placeholder="ابحث عن رقم الطلب أو الاسم أو الهاتف..." style="width: 300px; margin-bottom: 10px;" />
+      <select id="statusFilter" style="margin-left: 10px;">
+        <option value="">عرض الكل</option>
+        <option value="قيد المراجعة">قيد المراجعة</option>
+        <option value="تم التسليم">تم التسليم</option>
+      </select>
+      <table id="ordersTable" border="1" style="width: 100%; border-collapse: collapse; text-align: center;">
+        <thead style="background-color: #00874D; color: white;">
+          <tr>
+            <th>رقم الطلب</th>
+            <th>الاسم</th>
+            <th>رقم الهاتف</th>
+            <th>اسم المحل</th>
+            <th>العنوان</th>
+            <th>العمليات</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- صفحة طلبات الدخول -->
+    <div id="identityRequestsPage" style="display: none;">
+      <h2>🆔 طلبات الدخول</h2>
+      <div id="identitiesList" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- ✅ مكتبات Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <!-- ✅ سكربتات -->
+  <script src="sections.js"></script>
+  <script src="app.js"></script>
+  <script src="headers.js"></script>
+  <script src="addProduct.js"></script>
+  <script src="orders.js"></script>
+  <script src="identities.js"></script>
+
+  <script>
+    function showPage(pageName) {
+      const pages = {
+        sections: document.getElementById('sectionsPage'),
+        headers: document.getElementById('headersPage'),
+        areas: document.getElementById('areasPage'),
+        suggestedProducts: document.getElementById('suggestedProductsPage'),
+        addProduct: document.getElementById('addProductPage'),
+        orders: document.getElementById('ordersPage'),
+        identityRequests: document.getElementById('identityRequestsPage')
+      };
+
+      for (const key in pages) {
+        pages[key].style.display = 'none';
+      }
+      pages[pageName].style.display = 'block';
+
+      const buttons = document.querySelectorAll('.sidebar button');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      const iconsMap = {
+        orders: "📦",
+        identityRequests: "🆔"
+      };
+      const btnToActivate = Array.from(buttons).find(btn => btn.textContent.includes(iconsMap[pageName]));
+      if (btnToActivate) btnToActivate.classList.add('active');
+
+      if (pageName === 'identityRequests') {
+        loadIdentities();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      showPage('orders'); // يبدأ على صفحة الطلبات
+    });
+
+    function showFileName(input, spanId) {
+      const fileNameSpan = document.getElementById(spanId);
+      if (input.files.length > 0) {
+        fileNameSpan.textContent = input.files[0].name;
+      } else {
+        fileNameSpan.textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
